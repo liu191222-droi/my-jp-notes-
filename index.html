@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>日文學習筆記</title>
+<meta name="claude:search" content="A personal Japanese study notebook. Each note card has a Japanese sentence as its title, with furigana, a Chinese meaning, and any number of grammar points or example sentences beneath it. You can add, edit, search, tag and listen to sentences read aloud. Deep indigo header with vermilion accents, like a flashcard or vocabulary notebook app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f8,#12161f);--card:light-dark(#fff,#1b2130);--ink:light-dark(#151a24,#e9ecf2);--mute:light-dark(#5b6476,#9aa3b5);--line:light-dark(#dfe3ea,#2c3445);--ai:#1f3a5f;--ai2:light-dark(#1f3a5f,#8fb0dc);--shu:#d9472b;--shu-bg:light-dark(#fbe7e2,#3a1f1a);--ai-bg:light-dark(#e3eaf4,#1d2a3f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.jp{font-family:"Zen Kaku Gothic New","Noto Sans TC",sans-serif}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+.pri{background:var(--shu);border-color:var(--shu);color:#fff;font-weight:700}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+rt{font-size:.5em;color:var(--mute);font-weight:500}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--ai);color:#fff;padding:28px 0 22px}
+header h1{font:700 clamp(32px,6vw,48px)/1.05 "Zen Kaku Gothic New",sans-serif;margin:0 0 6px}
+header p{margin:0 0 18px;opacity:.8}
+.bar{display:flex;gap:10px;flex-wrap:wrap}
+.bar input{flex:1 1 220px;min-height:44px;border-radius:10px;border:0;padding:0 14px;background:#fff;color:#151a24}
+.bar button.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+#status{font-size:13px;opacity:.8;margin-top:10px}
+#status.warn{opacity:1;color:#ffd0c4}
+</style>
+<header>
+  <div class="wrap">
+    <h1>日文學習筆記</h1>
+    <p>一個句子一張卡，下面記文法和例句。</p>
+    <div class="bar">
+      <input id="q" type="search" placeholder="搜尋句子、文法、例句…" aria-label="搜尋">
+      <button class="pri" id="addBtn">＋ 新增句子</button>
+      <button class="ghost" id="moreBtn">匯出／匯入</button>
+      <button class="ghost" id="ghBtn">同步設定</button>
+    </div>
+    <div id="status">儲存中…</div>
+  </div>
+</header>
+
+<style>
+#tags{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px}
+#tags button{flex:none;min-height:36px;border-radius:999px;font-size:14px;padding:0 14px}
+#tags button[aria-pressed=true]{background:var(--ai2);border-color:var(--ai2);color:var(--card);font-weight:700}
+#list{display:grid;gap:16px;padding:12px 0 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 20px 14px}
+.head{display:flex;gap:10px;align-items:flex-start}
+.card h2{font:700 clamp(22px,4vw,30px)/1.5 "Zen Kaku Gothic New",sans-serif;margin:0;flex:1}
+.mean{color:var(--mute);margin:2px 0 12px}
+.tg{display:inline-block;font-size:13px;color:var(--ai2);background:var(--ai-bg);border-radius:6px;padding:1px 8px;margin:0 6px 6px 0}
+.blk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.badge{font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;height:fit-content;white-space:nowrap}
+.g .badge{background:var(--shu-bg);color:var(--shu)}
+.e .badge{background:var(--ai-bg);color:var(--ai2)}
+.blk .t{font-size:18px;line-height:1.9;display:flex;gap:6px;align-items:flex-start}
+.blk .t span{flex:1}
+.blk .n{grid-column:2;color:var(--mute);white-space:pre-wrap}
+.say{min-height:40px;min-width:40px;padding:0;border-radius:50%;flex:none;color:var(--ai2)}
+.say.small{min-height:34px;min-width:34px}
+.act{display:flex;gap:6px;justify-content:flex-end;padding-top:8px}
+.act button{min-height:40px;font-size:14px;border:0;background:transparent;color:var(--mute)}
+.act button:hover{color:var(--ink)}
+.empty{text-align:center;color:var(--mute);padding:40px 0}
+.sample{font-size:13px;color:var(--mute);margin:0 0 -6px}
+</style>
+<main class="wrap">
+  <div id="tags" role="toolbar" aria-label="標籤篩選"></div>
+  <div id="list"></div>
+</main>
+
+<style>
+dialog{border:0;border-radius:18px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(10,14,22,.55)}
+.dlg{padding:22px}
+.dlg h3{margin:0 0 14px;font:700 22px/1.3 "Zen Kaku Gothic New",sans-serif}
+label{display:block;font-size:14px;font-weight:700;margin:12px 0 4px}
+.hint{font-weight:400;color:var(--mute);font-size:13px}
+.f{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg)}
+textarea.f{resize:vertical;min-height:64px}
+.eb{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;display:grid;gap:8px}
+.eb .row{display:flex;gap:8px}
+.eb select{flex:none;width:auto}
+.eb .row .f:not(select){flex:1}
+.addrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.foot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 8px 6px 16px;display:none;gap:10px;align-items:center;z-index:9}
+#toast button{min-height:36px;background:transparent;color:var(--shu);border:0;font-weight:700}
+</style>
+<dialog id="ed">
+  <form class="dlg" id="edForm">
+    <h3 id="edTitle">新增句子</h3>
+    <label for="fS">句子（標題）<span class="hint">　漢字後面加 [かな] 會變成假名注音，例：食[た]べる</span></label>
+    <textarea class="f jp" id="fS" required rows="2"></textarea>
+    <label for="fM">中文意思</label>
+    <input class="f" id="fM">
+    <label for="fT">標籤 <span class="hint">用空白或逗號分開，例：N4 動漫</span></label>
+    <input class="f" id="fT">
+    <label>文法／例句</label>
+    <div id="blks"></div>
+    <div class="addrow">
+      <button type="button" data-add="g">＋ 文法</button>
+      <button type="button" data-add="e">＋ 例句</button>
+    </div>
+    <div class="foot">
+      <button type="button" id="edCancel">取消</button>
+      <button class="pri" type="submit">儲存</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="io">
+  <div class="dlg">
+    <h3>匯出／匯入</h3>
+    <p class="hint" style="margin:0">按「下載備份檔」存成檔案，或「複製全部」複製成文字；要還原時，按「開啟備份檔」，或把文字貼進下面再按「匯入」。</p>
+    <textarea class="f" id="ioTxt" rows="8" style="margin-top:12px;font-size:13px"></textarea>
+    <div class="foot">
+      <button type="button" id="ioClose">關閉</button>
+      <button type="button" id="ioImp">匯入</button>
+      <button type="button" id="ioFile">開啟備份檔</button>
+      <button type="button" id="ioDl">下載備份檔</button>
+      <input type="file" id="ioIn" accept=".json,application/json" hidden>
+      <button type="button" class="pri" id="ioCopy">複製全部</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="gh">
+  <form class="dlg" id="ghForm">
+    <h3>手機、電腦同步設定</h3>
+    <p class="hint" style="margin:0">筆記會存進你 GitHub 私人 Repository 裡的 notes.json。每台裝置都要設定一次。</p>
+    <label for="gRepo">存放筆記的 Repository <span class="hint">格式：帳號/名稱</span></label>
+    <input class="f" id="gRepo" placeholder="liu191222-droi/jp-notes-data" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label for="gTok">存取金鑰（Token）<span class="hint">github_pat_ 開頭</span></label>
+    <input class="f" id="gTok" type="password" autocomplete="off" spellcheck="false">
+    <p class="hint" id="gMsg" style="margin:10px 0 0"></p>
+    <div class="foot">
+      <button type="button" id="gOff">停用同步</button>
+      <button type="button" id="gCancel">關閉</button>
+      <button class="pri" type="submit">儲存並同步</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" role="status"><span id="toastMsg"></span><button id="toastUndo">復原</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ruby=s=>esc(s).replace(/([㐀-鿿豈-﫿々〆ヵヶ]+)\[([^\]\n]+)\]/g,'<ruby>$1<rt>$2</rt></ruby>');
+const plain=s=>String(s??'').replace(/\[[^\]\n]*\]/g,'');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const LS='jpnotes.v1';
+
+const SAMPLES=[
+ {id:'s1',sample:true,sentence:'雨[あめ]が降[ふ]りそうです。',meaning:'看起來好像要下雨了。',tags:['N4','天氣'],blocks:[
+  {k:'g',jp:'動詞ます形（去ます）＋そうです',zh:'表示「看起來快要～」，根據眼前的樣子做推測。\n※ 和「降るそうです」（聽說會下雨）意思不同。'},
+  {k:'e',jp:'このケーキ、美味[おい]しそう！',zh:'這個蛋糕看起來好好吃！'},
+  {k:'e',jp:'ボタンが取[と]れそうですよ。',zh:'你的扣子好像快掉了喔。'}]},
+ {id:'s2',sample:true,sentence:'日本[にほん]に行[い]ったことがあります。',meaning:'我去過日本。',tags:['N5'],blocks:[
+  {k:'g',jp:'動詞た形＋ことがある',zh:'表示過去的經驗「曾經～過」。'},
+  {k:'e',jp:'納豆[なっとう]を食[た]べたことがありますか。',zh:'你吃過納豆嗎？'}]}
+];
+
+let store=[], notes=[], tagSel='', lastDel=null, editing=null;
+
+function loadLocal(){try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return[]}}
+function refresh(){notes=store.filter(n=>!n.deleted)}
+function upsert(n){const i=store.findIndex(x=>x.id===n.id);if(i<0)store.push(n);else store[i]=n}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}}
+function setStatus(t,w){$('#status').textContent=t;$('#status').className=w?'warn':''}
+
+function persist(n){
+  n.updated=Date.now(); upsert(n); refresh(); saveLocal(); render(); queueSync();
+}
+function removeNote(id){
+  const n=notes.find(x=>x.id===id); if(!n)return;
+  lastDel=structuredClone(n);
+  upsert({id,deleted:true,updated:Date.now()}); refresh(); saveLocal(); render(); queueSync();
+  toast('已刪除「'+plain(n.sentence).slice(0,14)+'」');
+}
+function filtered(){
+  const q=$('#q').value.trim().toLowerCase();
+  return notes.filter(n=>(!tagSel||(n.tags||[]).includes(tagSel))&&(!q||JSON.stringify([plain(n.sentence),n.sentence,n.meaning,n.tags,n.blocks]).toLowerCase().includes(q)))
+    .sort((a,b)=>(b.updated||0)-(a.updated||0));
+}
+function card(n){
+  const blocks=(n.blocks||[]).map(b=>`<div class="blk ${b.k==='e'?'e':'g'}"><span class="badge">${b.k==='e'?'例句':'文法'}</span>
+    <div class="t jp"><span>${ruby(b.jp)}</span>${b.k==='e'&&b.jp?`<button class="say small" data-say="${esc(b.jp)}" aria-label="朗讀例句">▶</button>`:''}</div>
+    ${b.zh?`<div class="n">${esc(b.zh)}</div>`:''}</div>`).join('');
+  return `<article class="card">
+    <div class="head"><h2 class="jp">${ruby(n.sentence)}</h2><button class="say" data-say="${esc(n.sentence)}" aria-label="朗讀句子">▶</button></div>
+    ${n.meaning?`<p class="mean">${esc(n.meaning)}</p>`:''}
+    ${(n.tags||[]).length?`<div>${n.tags.map(t=>`<span class="tg">${esc(t)}</span>`).join('')}</div>`:''}
+    ${blocks}
+    <div class="act">${n.sample?`<button data-adopt="${esc(n.id)}">加到我的筆記</button>`:`<button data-edit="${esc(n.id)}">編輯</button><button data-del="${esc(n.id)}">刪除</button>`}</div>
+  </article>`;
+}
+function render(){
+  const all=[...new Set(notes.flatMap(n=>n.tags||[]))].sort();
+  if(tagSel&&!all.includes(tagSel))tagSel='';
+  $('#tags').innerHTML=all.length?[`<button aria-pressed="${!tagSel}" data-tag="">全部 ${notes.length}</button>`,...all.map(t=>`<button aria-pressed="${t===tagSel}" data-tag="${esc(t)}">${esc(t)}</button>`)].join(''):'';
+  const list=filtered();
+  if(!notes.length){
+    $('#list').innerHTML=`<p class="sample">以下是範例卡片，按「＋ 新增句子」開始寫你自己的筆記。</p>`+SAMPLES.map(card).join('');
+  }else if(!list.length){
+    $('#list').innerHTML=`<p class="empty">找不到符合的筆記。</p>`;
+  }else $('#list').innerHTML=list.map(card).join('');
+  sayOk||document.querySelectorAll('.say').forEach(b=>b.hidden=true);
+}
+
+/* ---- editor ---- */
+function blkRow(b={k:'g',jp:'',zh:''}){
+  const d=document.createElement('div'); d.className='eb';
+  d.innerHTML=`<div class="row"><select class="f" aria-label="類型"><option value="g">文法</option><option value="e">例句</option></select>
+    <button type="button" class="rm" aria-label="移除這一項">✕</button></div>
+    <textarea class="f jp" rows="2" placeholder="文法句型／日文例句"></textarea>
+    <textarea class="f" rows="2" placeholder="說明／中文翻譯（可不填）"></textarea>`;
+  const [s,a,z]=d.querySelectorAll('select,textarea');
+  s.value=b.k==='e'?'e':'g'; a.value=b.jp||''; z.value=b.zh||'';
+  s.onchange=()=>{a.placeholder=s.value==='e'?'日文例句':'文法句型'};
+  d.querySelector('.rm').onclick=()=>d.remove();
+  return d;
+}
+function openEd(n){
+  editing=n||null;
+  $('#edTitle').textContent=n?'編輯句子':'新增句子';
+  $('#fS').value=n?.sentence||''; $('#fM').value=n?.meaning||''; $('#fT').value=(n?.tags||[]).join(' ');
+  const box=$('#blks'); box.innerHTML='';
+  (n?.blocks?.length?n.blocks:[{k:'g'}]).forEach(b=>box.append(blkRow(b)));
+  $('#ed').showModal(); $('#fS').focus();
+}
+$('#edForm').onsubmit=e=>{
+  e.preventDefault();
+  const sentence=$('#fS').value.trim(); if(!sentence)return;
+  const blocks=[...$('#blks').children].map(d=>{const [s,a,z]=d.querySelectorAll('select,textarea');return{k:s.value,jp:a.value.trim(),zh:z.value.trim()}}).filter(b=>b.jp||b.zh);
+  const tags=[...new Set($('#fT').value.split(/[\s,，、]+/).filter(Boolean))];
+  const n={...(editing||{}),id:editing?.id||uid(),sentence,meaning:$('#fM').value.trim(),tags,blocks,created:editing?.created||Date.now()};
+  delete n.sample;
+  $('#ed').close(); persist(n);
+};
+$('#edCancel').onclick=()=>$('#ed').close();
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const r=blkRow({k:b.dataset.add});$('#blks').append(r);r.querySelector('textarea').focus()});
+
+/* ---- list actions ---- */
+$('#list').onclick=e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  if(b.dataset.say!=null)speak(b.dataset.say);
+  else if(b.dataset.edit)openEd(notes.find(n=>n.id===b.dataset.edit));
+  else if(b.dataset.del)removeNote(b.dataset.del);
+  else if(b.dataset.adopt){const s=SAMPLES.find(x=>x.id===b.dataset.adopt);const n=structuredClone(s);delete n.sample;n.id=uid();n.created=Date.now();persist(n)}
+};
+$('#tags').onclick=e=>{const b=e.target.closest('button');if(b){tagSel=b.dataset.tag;render()}};
+$('#q').oninput=render;
+$('#addBtn').onclick=()=>openEd();
+
+/* ---- toast / undo ---- */
+let tt;
+function toast(m){$('#toastMsg').textContent=m;$('#toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>$('#toast').style.display='none',6000)}
+$('#toastUndo').onclick=()=>{if(lastDel){persist(lastDel);lastDel=null}$('#toast').style.display='none'};
+
+/* ---- export / import ---- */
+$('#moreBtn').onclick=()=>{$('#ioTxt').value=JSON.stringify(notes,null,1);$('#io').showModal()};
+$('#ioClose').onclick=()=>$('#io').close();
+$('#ioCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#ioTxt').value);$('#ioCopy').textContent='已複製 ✓'}catch(e){$('#ioTxt').select();$('#ioCopy').textContent='請手動複製'}setTimeout(()=>$('#ioCopy').textContent='複製全部',2000)};
+$('#ioImp').onclick=async()=>{
+  let arr;try{arr=JSON.parse($('#ioTxt').value)}catch(e){$('#ioImp').textContent='格式不對';setTimeout(()=>$('#ioImp').textContent='匯入',2000);return}
+  if(!Array.isArray(arr))return;
+  let c=0;for(const x of arr){if(x&&typeof x.sentence==='string'){persist({id:String(x.id||uid()),sentence:x.sentence,meaning:String(x.meaning||''),tags:Array.isArray(x.tags)?x.tags.map(String):[],blocks:Array.isArray(x.blocks)?x.blocks.map(b=>({k:b.k==='e'?'e':'g',jp:String(b.jp||''),zh:String(b.zh||'')})):[],created:x.created||Date.now()});c++}}
+  $('#io').close();toast('已匯入 '+c+' 則');
+};
+
+$('#ioDl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(notes,null,1)],{type:'application/json'}));const d=new Date();a.download='日文筆記備份-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('#ioFile').onclick=()=>$('#ioIn').click();
+$('#ioIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#ioTxt').value=await f.text();e.target.value='';$('#ioImp').click()};
+
+/* ---- speech ---- */
+const tts=null, sayOk='speechSynthesis' in window;
+async function speak(t){
+  const s=plain(t);
+  if(tts){try{await tts.speak(s,{language:'ja'});return}catch(e){}}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='ja-JP';u.rate=.9;speechSynthesis.speak(u)}catch(e){}
+}
+
+/* ---- storage: local first, then cloud ---- */
+/* ---- GitHub sync ---- */
+const GK='jpnotes.gh';
+let gh=null; try{gh=JSON.parse(localStorage.getItem(GK)||'null')}catch(e){}
+const enc=str=>{const u=new TextEncoder().encode(str);let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(b)};
+const dec=b64=>new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+function api(path,opt={},raw){
+  return fetch('https://api.github.com/repos/'+gh.repo+'/contents/notes.json'+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+gh.token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})}});
+}
+async function pull(){
+  const r=await api('');
+  if(r.status===404)return{list:[],sha:null};
+  if(!r.ok)throw r;
+  const j=await r.json();
+  let txt=j.content?dec(j.content):'';
+  if(!txt&&j.size>0){const r2=await api('',{},true);if(!r2.ok)throw r2;txt=await r2.text()}
+  let list=[];try{list=JSON.parse(txt||'[]')}catch(e){}
+  return{list:Array.isArray(list)?list:[],sha:j.sha};
+}
+function merge(a,b){
+  const m=new Map();
+  for(const n of [...a,...b]){if(!n||!n.id)continue;const o=m.get(n.id);if(!o||(n.updated||0)>(o.updated||0))m.set(n.id,n)}
+  return [...m.values()];
+}
+const same=(a,b)=>{const k=l=>JSON.stringify([...l].sort((x,y)=>x.id<y.id?-1:1));return k(a)===k(b)};
+let syncing=false, again=false, tq;
+function queueSync(){clearTimeout(tq);tq=setTimeout(sync,1200)}
+async function sync(){
+  if(!gh){setStatus('只存在這台裝置。按「同步設定」就能和手機、電腦同步');return}
+  if(syncing){again=true;return}
+  syncing=true; setStatus('同步中…');
+  try{
+    for(let t=0;t<3;t++){
+      const {list,sha}=await pull();
+      const merged=merge(list,store);
+      store=merged; refresh(); saveLocal(); render();
+      if(same(merged,list))break;
+      const body={message:'更新筆記 '+new Date().toLocaleString('zh-TW'),content:enc(JSON.stringify(merged,null,1))};
+      if(sha)body.sha=sha;
+      const r=await api('',{method:'PUT',body:JSON.stringify(body)});
+      if(r.ok)break;
+      if(r.status===409||r.status===422)continue;
+      throw r;
+    }
+    const d=new Date();
+    setStatus('已同步 '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')+'（'+notes.length+' 則）');
+  }catch(e){
+    const st=e&&e.status;
+    setStatus(st===401?'同步失敗：金鑰錯誤或已過期，請到「同步設定」重新貼上':st===403?'同步失敗：金鑰沒有寫入權限，請確認 Contents 設為 Read and write':st===404?'同步失敗：找不到這個 Repository，請檢查名稱或金鑰權限':'目前離線或連不上 GitHub，筆記先存在這台裝置，連上後會自動同步',true);
+  }finally{syncing=false;if(again){again=false;queueSync()}}
+}
+$('#ghBtn').onclick=()=>{$('#gRepo').value=gh?.repo||'';$('#gTok').value=gh?.token||'';$('#gMsg').textContent='';$('#gh').showModal()};
+$('#status').onclick=()=>$('#ghBtn').click();
+$('#gCancel').onclick=()=>$('#gh').close();
+$('#gOff').onclick=()=>{gh=null;try{localStorage.removeItem(GK)}catch(e){}$('#gh').close();sync()};
+$('#ghForm').onsubmit=async e=>{
+  e.preventDefault();
+  const repo=$('#gRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/+$/,''), token=$('#gTok').value.trim();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){$('#gMsg').textContent='Repository 格式要像「帳號/名稱」';return}
+  if(!token){$('#gMsg').textContent='請貼上金鑰';return}
+  gh={repo,token}; $('#gMsg').textContent='測試連線中…';
+  try{
+    const r=await fetch('https://api.github.com/repos/'+repo,{headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}});
+    if(!r.ok){$('#gMsg').textContent=r.status===401?'金鑰不正確':'找不到這個 Repository，或金鑰沒有開放它的權限';gh=null;return}
+  }catch(err){$('#gMsg').textContent='連不上 GitHub，請檢查網路';gh=null;return}
+  try{localStorage.setItem(GK,JSON.stringify(gh))}catch(err){}
+  $('#gh').close(); sync();
+};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+setInterval(()=>{if(document.visibilityState==='visible')sync()},60000);
+
+store=loadLocal(); refresh(); render();
+sync();
+}
+</script>
+</body>
+</html>
