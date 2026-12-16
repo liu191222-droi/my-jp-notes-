@@ -66,6 +66,7 @@ header p{margin:0 0 18px;opacity:.8}
 .head{display:flex;gap:10px;align-items:flex-start}
 .card h2{font:700 clamp(22px,4vw,30px)/1.5 "Zen Kaku Gothic New","Noto Sans TC",sans-serif;margin:0;flex:1}
 .mean{color:var(--mute);margin:2px 0 12px}
+.date{font-size:13px;color:var(--mute);margin:0 0 2px;letter-spacing:.02em}
 .tg{display:inline-block;font-size:13px;color:var(--ai2);background:var(--ai-bg);border-radius:6px;padding:1px 8px;margin:0 6px 6px 0}
 .blk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
 .badge{font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;height:fit-content;white-space:nowrap}
@@ -113,6 +114,8 @@ textarea.f{resize:vertical;min-height:64px}
     <textarea class="f" id="fS" required rows="2"></textarea>
     <label for="fM" id="lM">中文意思</label>
     <input class="f" id="fM">
+    <label for="fD">日期</label>
+    <input class="f" id="fD" type="date">
     <label for="fT">標籤 <span class="hint">用空白或逗號分開</span></label>
     <input class="f" id="fT">
     <label id="lB">內容</label>
@@ -164,6 +167,10 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ruby=s=>esc(s).replace(/([㐀-鿿豈-﫿々〆ヵヶ]+)\[([^\]\n]+)\]/g,'<ruby>$1<rt>$2</rt></ruby>');
 const plain=s=>String(s??'').replace(/\[[^\]\n]*\]/g,'');
+const ymd=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dateOf=n=>n.date||(n.created?ymd(n.created):'');
+const WK='日一二三四五六';
+const showDate=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');if(!m)return'';return +m[1]+'/'+(+m[2])+'/'+(+m[3])+'（'+WK[new Date(+m[1],m[2]-1,+m[3]).getDay()]+'）'};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const LS='jpnotes.v1';
 
@@ -214,7 +221,7 @@ function removeNote(id){
 function inBook(){return notes.filter(n=>bookOf(n)===book)}
 function filtered(){
   const q=$('#q').value.trim().toLowerCase();
-  return inBook().filter(n=>(!tagSel||(n.tags||[]).includes(tagSel))&&(!q||JSON.stringify([plain(n.sentence),n.sentence,n.meaning,n.tags,n.blocks]).toLowerCase().includes(q)))
+  return inBook().filter(n=>(!tagSel||(n.tags||[]).includes(tagSel))&&(!q||JSON.stringify([plain(n.sentence),n.sentence,n.meaning,n.tags,n.blocks,dateOf(n)]).toLowerCase().includes(q)))
     .sort((a,b)=>(b.updated||0)-(a.updated||0));
 }
 function card(n){
@@ -224,7 +231,9 @@ function card(n){
     return `<div class="blk k-${k}"><span class="badge">${K.name}</span>
     <div class="t${cls}"><span>${fmt(b.jp)}</span>${K.say&&b.jp&&sayOk?`<button class="say small" data-say="${esc(b.jp)}" aria-label="朗讀例句">▶</button>`:''}</div>
     ${b.zh?`<div class="n">${esc(b.zh)}</div>`:''}</div>`}).join('');
+  const dt=n.sample?'':showDate(dateOf(n));
   return `<article class="card">
+    ${dt?`<p class="date">${dt}</p>`:''}
     <div class="head"><h2 class="${cls}">${fmt(n.sentence)}</h2>${B.jp&&sayOk?`<button class="say" data-say="${esc(n.sentence)}" aria-label="朗讀句子">▶</button>`:''}</div>
     ${n.meaning?`<p class="mean">${esc(n.meaning)}</p>`:''}
     ${(n.tags||[]).length?`<div>${n.tags.map(t=>`<span class="tg">${esc(t)}</span>`).join('')}</div>`:''}
@@ -281,7 +290,7 @@ function openEd(n){
   $('#edTitle').textContent=(n?'編輯':'新增')+'・'+B.name;
   $('#lS').textContent=B.title; $('#lSh').textContent=B.titleHint; $('#lM').textContent=B.meaning; $('#lB').textContent=B.blocks;
   $('#fS').className='f'+(B.jp?' jp':''); $('#fT').placeholder=B.tagPh;
-  $('#fS').value=n?.sentence||''; $('#fM').value=n?.meaning||''; $('#fT').value=(n?.tags||[]).join(' ');
+  $('#fS').value=n?.sentence||''; $('#fM').value=n?.meaning||''; $('#fT').value=(n?.tags||[]).join(' '); $('#fD').value=n?dateOf(n):ymd(Date.now());
   const box=$('#blks'); box.innerHTML='';
   (n?.blocks?.length?n.blocks:[{k:B.first}]).forEach(b=>box.append(blkRow(b)));
   $('#addRow').innerHTML=Object.entries(B.kinds).map(([k,K])=>`<button type="button" data-add="${k}">＋ ${K.name}</button>`).join('');
@@ -294,7 +303,7 @@ $('#edForm').onsubmit=e=>{
   const blocks=[...$('#blks').children].map(d=>{const [s,a,z]=d.querySelectorAll('select,textarea');return{k:s.value,jp:a.value.trim(),zh:z.value.trim()}}).filter(b=>b.jp||b.zh);
   const tags=[...new Set($('#fT').value.split(/[\s,，、]+/).filter(Boolean))];
   const o=editing.note;
-  const n={...(o||{}),id:o?.id||uid(),book:editing.book,sentence,meaning:$('#fM').value.trim(),tags,blocks,created:o?.created||Date.now()};
+  const n={...(o||{}),id:o?.id||uid(),book:editing.book,sentence,meaning:$('#fM').value.trim(),date:$('#fD').value||ymd(Date.now()),tags,blocks,created:o?.created||Date.now()};
   delete n.sample;
   $('#ed').close(); persist(n);
 };
@@ -306,7 +315,7 @@ $('#list').onclick=e=>{
   if(b.dataset.say!=null)speak(b.dataset.say);
   else if(b.dataset.edit)openEd(notes.find(n=>n.id===b.dataset.edit));
   else if(b.dataset.del)removeNote(b.dataset.del);
-  else if(b.dataset.adopt){const n=structuredClone(SAMPLES.find(x=>x.id===b.dataset.adopt));delete n.sample;n.id=uid();n.created=Date.now();persist(n)}
+  else if(b.dataset.adopt){const n=structuredClone(SAMPLES.find(x=>x.id===b.dataset.adopt));delete n.sample;n.id=uid();n.created=Date.now();n.date=ymd(n.created);persist(n)}
 };
 $('#tags').onclick=e=>{const b=e.target.closest('button');if(b){tagSel=b.dataset.tag;render()}};
 $('#q').oninput=render;
@@ -324,7 +333,7 @@ $('#ioCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#ioTxt
 $('#ioImp').onclick=()=>{
   let arr;try{arr=JSON.parse($('#ioTxt').value)}catch(e){$('#ioImp').textContent='格式不對';setTimeout(()=>$('#ioImp').textContent='匯入',2000);return}
   if(!Array.isArray(arr))return;
-  let c=0;for(const x of arr){if(x&&typeof x.sentence==='string'&&!x.deleted){persist({id:String(x.id||uid()),book:x.book==='faith'?'faith':'jp',sentence:x.sentence,meaning:String(x.meaning||''),tags:Array.isArray(x.tags)?x.tags.map(String):[],blocks:Array.isArray(x.blocks)?x.blocks.map(b=>({k:String(b.k||''),jp:String(b.jp||''),zh:String(b.zh||'')})):[],created:x.created||Date.now()});c++}}
+  let c=0;for(const x of arr){if(x&&typeof x.sentence==='string'&&!x.deleted){persist({id:String(x.id||uid()),book:x.book==='faith'?'faith':'jp',sentence:x.sentence,meaning:String(x.meaning||''),date:/^\d{4}-\d{2}-\d{2}$/.test(x.date)?x.date:(x.created?ymd(x.created):ymd(Date.now())),tags:Array.isArray(x.tags)?x.tags.map(String):[],blocks:Array.isArray(x.blocks)?x.blocks.map(b=>({k:String(b.k||''),jp:String(b.jp||''),zh:String(b.zh||'')})):[],created:x.created||Date.now()});c++}}
   $('#io').close();toast('已匯入 '+c+' 則');
 };
 $('#ioDl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(notes,null,1)],{type:'application/json'}));const d=new Date();a.download='我的筆記備份-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
