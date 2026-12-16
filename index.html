@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>日文學習筆記</title>
-<meta name="claude:search" content="A personal Japanese study notebook. Each note card has a Japanese sentence as its title, with furigana, a Chinese meaning, and any number of grammar points or example sentences beneath it. You can add, edit, search, tag and listen to sentences read aloud. Deep indigo header with vermilion accents, like a flashcard or vocabulary notebook app.">
+<title>我的筆記</title>
+<meta name="claude:search" content="A personal notebook with two tabs: Japanese study notes and faith notes. Japanese cards have a sentence title with furigana plus grammar points and example sentences that can be read aloud; faith cards hold scripture, reflections and prayers. Notes can be added, edited, tagged and searched, and synced through GitHub. Deep indigo header with vermilion accents, like a study notebook or devotional journal app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f5f8,#12161f);--card:light-dark(#fff,#1b2130);--ink:light-dark(#151a24,#e9ecf2);--mute:light-dark(#5b6476,#9aa3b5);--line:light-dark(#dfe3ea,#2c3445);--ai:#1f3a5f;--ai2:light-dark(#1f3a5f,#8fb0dc);--shu:#d9472b;--shu-bg:light-dark(#fbe7e2,#3a1f1a);--ai-bg:light-dark(#e3eaf4,#1d2a3f)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f8,#12161f);--card:light-dark(#fff,#1b2130);--ink:light-dark(#151a24,#e9ecf2);--mute:light-dark(#5b6476,#9aa3b5);--line:light-dark(#dfe3ea,#2c3445);--ai:#1f3a5f;--ai2:light-dark(#1f3a5f,#8fb0dc);--shu:#d9472b;--shu2:light-dark(#c13b21,#f08a73);--shu-bg:light-dark(#fbe7e2,#3a1f1a);--ai-bg:light-dark(#e3eaf4,#1d2a3f);--ki:light-dark(#8a5a00,#f0c95a);--ki-bg:light-dark(#fff1c9,#3a3116)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 .jp{font-family:"Zen Kaku Gothic New","Noto Sans TC",sans-serif}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
 .pri{background:var(--shu);border-color:var(--shu);color:#fff;font-weight:700}
 .wrap{max-width:1000px;margin:0 auto;padding:0 16px}
 rt{font-size:.5em;color:var(--mute);font-weight:500}
@@ -25,26 +25,35 @@ rt{font-size:.5em;color:var(--mute);font-weight:500}
 <body>
 
 <style>
-header{background:var(--ai);color:#fff;padding:28px 0 22px}
+header{background:var(--ai);color:#fff;padding:26px 0 0}
 header h1{font:700 clamp(32px,6vw,48px)/1.05 "Zen Kaku Gothic New",sans-serif;margin:0 0 6px}
 header p{margin:0 0 18px;opacity:.8}
 .bar{display:flex;gap:10px;flex-wrap:wrap}
 .bar input{flex:1 1 220px;min-height:44px;border-radius:10px;border:0;padding:0 14px;background:#fff;color:#151a24}
 .bar button.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
-#status{font-size:13px;opacity:.8;margin-top:10px}
+#status{font-size:13px;opacity:.8;margin-top:10px;cursor:pointer}
 #status.warn{opacity:1;color:#ffd0c4}
+.tabs{display:flex;gap:4px;margin-top:18px}
+.tabs a{display:flex;align-items:center;min-height:48px;padding:0 20px;border-radius:12px 12px 0 0;color:#fff;opacity:.75;text-decoration:none;font-weight:700;font-size:17px}
+.tabs a:hover{opacity:1}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+.tabs small{font-weight:500;font-size:13px;margin-left:6px;opacity:.7}
 </style>
 <header>
   <div class="wrap">
-    <h1>日文學習筆記</h1>
-    <p>一個句子一張卡，下面記文法和例句。</p>
+    <h1 id="hTitle">日文學習筆記</h1>
+    <p id="hSub">一個句子一張卡，下面記文法和例句。</p>
     <div class="bar">
-      <input id="q" type="search" placeholder="搜尋句子、文法、例句…" aria-label="搜尋">
-      <button class="pri" id="addBtn">＋ 新增句子</button>
+      <input id="q" type="search" placeholder="搜尋…" aria-label="搜尋">
+      <button class="pri" id="addBtn">＋ 新增</button>
       <button class="ghost" id="moreBtn">匯出／匯入</button>
       <button class="ghost" id="ghBtn">同步設定</button>
     </div>
-    <div id="status">儲存中…</div>
+    <div id="status">載入中…</div>
+    <nav class="tabs" aria-label="筆記分類">
+      <a href="#jp" data-book="jp">日文學習筆記<small id="cnt-jp"></small></a>
+      <a href="#faith" data-book="faith">信仰筆記<small id="cnt-faith"></small></a>
+    </nav>
   </div>
 </header>
 
@@ -55,15 +64,17 @@ header p{margin:0 0 18px;opacity:.8}
 #list{display:grid;gap:16px;padding:12px 0 60px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 20px 14px}
 .head{display:flex;gap:10px;align-items:flex-start}
-.card h2{font:700 clamp(22px,4vw,30px)/1.5 "Zen Kaku Gothic New",sans-serif;margin:0;flex:1}
+.card h2{font:700 clamp(22px,4vw,30px)/1.5 "Zen Kaku Gothic New","Noto Sans TC",sans-serif;margin:0;flex:1}
 .mean{color:var(--mute);margin:2px 0 12px}
 .tg{display:inline-block;font-size:13px;color:var(--ai2);background:var(--ai-bg);border-radius:6px;padding:1px 8px;margin:0 6px 6px 0}
 .blk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
 .badge{font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;height:fit-content;white-space:nowrap}
-.g .badge{background:var(--shu-bg);color:var(--shu)}
-.e .badge{background:var(--ai-bg);color:var(--ai2)}
+.k-g .badge,.k-r .badge{background:var(--shu-bg);color:var(--shu2)}
+.k-e .badge,.k-v .badge{background:var(--ai-bg);color:var(--ai2)}
+.k-p .badge{background:var(--ki-bg);color:var(--ki)}
 .blk .t{font-size:18px;line-height:1.9;display:flex;gap:6px;align-items:flex-start}
-.blk .t span{flex:1}
+.blk .t span{flex:1;white-space:pre-wrap}
+.k-v .t{font-size:19px}
 .blk .n{grid-column:2;color:var(--mute);white-space:pre-wrap}
 .say{min-height:40px;min-width:40px;padding:0;border-radius:50%;flex:none;color:var(--ai2)}
 .say.small{min-height:34px;min-width:34px}
@@ -82,15 +93,14 @@ header p{margin:0 0 18px;opacity:.8}
 dialog{border:0;border-radius:18px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 24px);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(10,14,22,.55)}
 .dlg{padding:22px}
-.dlg h3{margin:0 0 14px;font:700 22px/1.3 "Zen Kaku Gothic New",sans-serif}
+.dlg h3{margin:0 0 14px;font:700 22px/1.3 "Zen Kaku Gothic New","Noto Sans TC",sans-serif}
 label{display:block;font-size:14px;font-weight:700;margin:12px 0 4px}
 .hint{font-weight:400;color:var(--mute);font-size:13px}
 .f{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg)}
 textarea.f{resize:vertical;min-height:64px}
 .eb{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;display:grid;gap:8px}
-.eb .row{display:flex;gap:8px}
+.eb .row{display:flex;gap:8px;justify-content:space-between}
 .eb select{flex:none;width:auto}
-.eb .row .f:not(select){flex:1}
 .addrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 8px 6px 16px;display:none;gap:10px;align-items:center;z-index:9}
@@ -98,19 +108,16 @@ textarea.f{resize:vertical;min-height:64px}
 </style>
 <dialog id="ed">
   <form class="dlg" id="edForm">
-    <h3 id="edTitle">新增句子</h3>
-    <label for="fS">句子（標題）<span class="hint">　漢字後面加 [かな] 會變成假名注音，例：食[た]べる</span></label>
-    <textarea class="f jp" id="fS" required rows="2"></textarea>
-    <label for="fM">中文意思</label>
+    <h3 id="edTitle">新增</h3>
+    <label for="fS"><span id="lS">句子（標題）</span> <span class="hint" id="lSh"></span></label>
+    <textarea class="f" id="fS" required rows="2"></textarea>
+    <label for="fM" id="lM">中文意思</label>
     <input class="f" id="fM">
-    <label for="fT">標籤 <span class="hint">用空白或逗號分開，例：N4 動漫</span></label>
+    <label for="fT">標籤 <span class="hint">用空白或逗號分開</span></label>
     <input class="f" id="fT">
-    <label>文法／例句</label>
+    <label id="lB">內容</label>
     <div id="blks"></div>
-    <div class="addrow">
-      <button type="button" data-add="g">＋ 文法</button>
-      <button type="button" data-add="e">＋ 例句</button>
-    </div>
+    <div class="addrow" id="addRow"></div>
     <div class="foot">
       <button type="button" id="edCancel">取消</button>
       <button class="pri" type="submit">儲存</button>
@@ -121,7 +128,7 @@ textarea.f{resize:vertical;min-height:64px}
 <dialog id="io">
   <div class="dlg">
     <h3>匯出／匯入</h3>
-    <p class="hint" style="margin:0">按「下載備份檔」存成檔案，或「複製全部」複製成文字；要還原時，按「開啟備份檔」，或把文字貼進下面再按「匯入」。</p>
+    <p class="hint" style="margin:0">兩個分頁的筆記會一起匯出。按「下載備份檔」存成檔案，或「複製全部」複製成文字；要還原時，按「開啟備份檔」，或把文字貼進下面再按「匯入」。</p>
     <textarea class="f" id="ioTxt" rows="8" style="margin-top:12px;font-size:13px"></textarea>
     <div class="foot">
       <button type="button" id="ioClose">關閉</button>
@@ -136,7 +143,7 @@ textarea.f{resize:vertical;min-height:64px}
 <dialog id="gh">
   <form class="dlg" id="ghForm">
     <h3>手機、電腦同步設定</h3>
-    <p class="hint" style="margin:0">筆記會存進你 GitHub 私人 Repository 裡的 notes.json。每台裝置都要設定一次。</p>
+    <p class="hint" style="margin:0">筆記會存進你 GitHub 私人 Repository 裡的 notes.json（日文和信仰筆記都在同一個檔案）。每台裝置都要設定一次。</p>
     <label for="gRepo">存放筆記的 Repository <span class="hint">格式：帳號/名稱</span></label>
     <input class="f" id="gRepo" placeholder="liu191222-droi/jp-notes-data" autocomplete="off" autocapitalize="off" spellcheck="false">
     <label for="gTok">存取金鑰（Token）<span class="hint">github_pat_ 開頭</span></label>
@@ -155,49 +162,70 @@ textarea.f{resize:vertical;min-height:64px}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ruby=s=>esc(s).replace(/([㐀-鿿豈-﫿々〆ヵヶ]+)\[([^\]\n]+)\]/g,'<ruby>$1<rt>$2</rt></ruby>');
+const ruby=s=>esc(s).replace(/([㐀-鿿豈-﫿々〆ヵヶ]+)\[([^\]\n]+)\]/g,'<ruby>$1<rt>$2</rt></ruby>');
 const plain=s=>String(s??'').replace(/\[[^\]\n]*\]/g,'');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const LS='jpnotes.v1';
 
+const BOOKS={
+  jp:{name:'日文學習筆記',sub:'一個句子一張卡，下面記文法和例句。',add:'＋ 新增句子',q:'搜尋句子、文法、例句…',
+    title:'句子（標題）',titleHint:'漢字後面加 [かな] 會變成假名注音，例：食[た]べる',meaning:'中文意思',tagPh:'例：N4 動漫',blocks:'文法／例句',
+    jp:true,first:'g',
+    kinds:{g:{name:'文法',a:'文法句型',b:'說明（可不填）'},e:{name:'例句',a:'日文例句',b:'中文翻譯（可不填）',say:true}}},
+  faith:{name:'信仰筆記',sub:'記下經文、講道重點、心得和禱告。',add:'＋ 新增筆記',q:'搜尋經文、心得、禱告…',
+    title:'標題',titleHint:'主題、講道題目或一句經文',meaning:'出處／日期',tagPh:'例：詩篇 主日講道 靈修',blocks:'經文／心得／禱告',
+    jp:false,first:'v',
+    kinds:{v:{name:'經文',a:'經文內容',b:'出處，例：約翰福音 3:16'},r:{name:'心得',a:'心得、默想、講道重點',b:'補充（可不填）'},p:{name:'禱告',a:'禱告內容',b:'補充（可不填）'}}}
+};
+const bookOf=n=>n.book==='faith'?'faith':'jp';
+
 const SAMPLES=[
- {id:'s1',sample:true,sentence:'雨[あめ]が降[ふ]りそうです。',meaning:'看起來好像要下雨了。',tags:['N4','天氣'],blocks:[
+ {id:'s1',book:'jp',sample:true,sentence:'雨[あめ]が降[ふ]りそうです。',meaning:'看起來好像要下雨了。',tags:['N4','天氣'],blocks:[
   {k:'g',jp:'動詞ます形（去ます）＋そうです',zh:'表示「看起來快要～」，根據眼前的樣子做推測。\n※ 和「降るそうです」（聽說會下雨）意思不同。'},
   {k:'e',jp:'このケーキ、美味[おい]しそう！',zh:'這個蛋糕看起來好好吃！'},
   {k:'e',jp:'ボタンが取[と]れそうですよ。',zh:'你的扣子好像快掉了喔。'}]},
- {id:'s2',sample:true,sentence:'日本[にほん]に行[い]ったことがあります。',meaning:'我去過日本。',tags:['N5'],blocks:[
+ {id:'s2',book:'jp',sample:true,sentence:'日本[にほん]に行[い]ったことがあります。',meaning:'我去過日本。',tags:['N5'],blocks:[
   {k:'g',jp:'動詞た形＋ことがある',zh:'表示過去的經驗「曾經～過」。'},
-  {k:'e',jp:'納豆[なっとう]を食[た]べたことがありますか。',zh:'你吃過納豆嗎？'}]}
+  {k:'e',jp:'納豆[なっとう]を食[た]べたことがありますか。',zh:'你吃過納豆嗎？'}]},
+ {id:'s3',book:'faith',sample:true,sentence:'耶和華是我的牧者',meaning:'詩篇 23 篇・晨更靈修',tags:['詩篇','靈修'],blocks:[
+  {k:'v',jp:'耶和華是我的牧者，我必不致缺乏。他使我躺臥在青草地上，領我在可安歇的水邊。',zh:'詩篇 23:1-2（和合本）'},
+  {k:'r',jp:'牧者知道羊需要什麼。這週工作很忙，但「不致缺乏」提醒我，安息也是祂預備的。',zh:''},
+  {k:'p',jp:'主啊，求祢帶領我這一週，讓我在忙碌中仍能安靜在祢面前。',zh:''}]},
+ {id:'s4',book:'faith',sample:true,sentence:'凡事藉著禱告',meaning:'腓立比書 4 章・主日講道',tags:['腓立比書','主日講道'],blocks:[
+  {k:'v',jp:'應當一無掛慮，只要凡事藉著禱告、祈求，和感謝，將你們所要的告訴神。神所賜、出人意外的平安必在基督耶穌裡保守你們的心懷意念。',zh:'腓立比書 4:6-7（和合本）'},
+  {k:'r',jp:'講道重點：\n1. 掛慮的時候先禱告，不是最後才禱告\n2. 禱告裡要帶著感謝',zh:''}]}
 ];
 
-let store=[], notes=[], tagSel='', lastDel=null, editing=null;
-
-function loadLocal(){try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return[]}}
+let store=[], notes=[], book='jp', tagSel='', lastDel=null, editing=null;
+function loadLocal(){try{const a=JSON.parse(localStorage.getItem(LS)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}}
 function refresh(){notes=store.filter(n=>!n.deleted)}
 function upsert(n){const i=store.findIndex(x=>x.id===n.id);if(i<0)store.push(n);else store[i]=n}
-function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}}
 function setStatus(t,w){$('#status').textContent=t;$('#status').className=w?'warn':''}
 
-function persist(n){
-  n.updated=Date.now(); upsert(n); refresh(); saveLocal(); render(); queueSync();
-}
+function persist(n){n.updated=Date.now();upsert(n);refresh();saveLocal();render();queueSync()}
 function removeNote(id){
   const n=notes.find(x=>x.id===id); if(!n)return;
   lastDel=structuredClone(n);
-  upsert({id,deleted:true,updated:Date.now()}); refresh(); saveLocal(); render(); queueSync();
+  upsert({id,deleted:true,updated:Date.now()});refresh();saveLocal();render();queueSync();
   toast('已刪除「'+plain(n.sentence).slice(0,14)+'」');
 }
+
+function inBook(){return notes.filter(n=>bookOf(n)===book)}
 function filtered(){
   const q=$('#q').value.trim().toLowerCase();
-  return notes.filter(n=>(!tagSel||(n.tags||[]).includes(tagSel))&&(!q||JSON.stringify([plain(n.sentence),n.sentence,n.meaning,n.tags,n.blocks]).toLowerCase().includes(q)))
+  return inBook().filter(n=>(!tagSel||(n.tags||[]).includes(tagSel))&&(!q||JSON.stringify([plain(n.sentence),n.sentence,n.meaning,n.tags,n.blocks]).toLowerCase().includes(q)))
     .sort((a,b)=>(b.updated||0)-(a.updated||0));
 }
 function card(n){
-  const blocks=(n.blocks||[]).map(b=>`<div class="blk ${b.k==='e'?'e':'g'}"><span class="badge">${b.k==='e'?'例句':'文法'}</span>
-    <div class="t jp"><span>${ruby(b.jp)}</span>${b.k==='e'&&b.jp?`<button class="say small" data-say="${esc(b.jp)}" aria-label="朗讀例句">▶</button>`:''}</div>
-    ${b.zh?`<div class="n">${esc(b.zh)}</div>`:''}</div>`).join('');
+  const B=BOOKS[bookOf(n)], fmt=B.jp?ruby:esc, cls=B.jp?' jp':'';
+  const blocks=(n.blocks||[]).map(b=>{
+    const k=B.kinds[b.k]?b.k:B.first, K=B.kinds[k];
+    return `<div class="blk k-${k}"><span class="badge">${K.name}</span>
+    <div class="t${cls}"><span>${fmt(b.jp)}</span>${K.say&&b.jp&&sayOk?`<button class="say small" data-say="${esc(b.jp)}" aria-label="朗讀例句">▶</button>`:''}</div>
+    ${b.zh?`<div class="n">${esc(b.zh)}</div>`:''}</div>`}).join('');
   return `<article class="card">
-    <div class="head"><h2 class="jp">${ruby(n.sentence)}</h2><button class="say" data-say="${esc(n.sentence)}" aria-label="朗讀句子">▶</button></div>
+    <div class="head"><h2 class="${cls}">${fmt(n.sentence)}</h2>${B.jp&&sayOk?`<button class="say" data-say="${esc(n.sentence)}" aria-label="朗讀句子">▶</button>`:''}</div>
     ${n.meaning?`<p class="mean">${esc(n.meaning)}</p>`:''}
     ${(n.tags||[]).length?`<div>${n.tags.map(t=>`<span class="tg">${esc(t)}</span>`).join('')}</div>`:''}
     ${blocks}
@@ -205,50 +233,72 @@ function card(n){
   </article>`;
 }
 function render(){
-  const all=[...new Set(notes.flatMap(n=>n.tags||[]))].sort();
+  const B=BOOKS[book], mine=inBook();
+  $('#hTitle').textContent=B.name; $('#hSub').textContent=B.sub;
+  $('#addBtn').textContent=B.add; $('#q').placeholder=B.q;
+  document.title=B.name;
+  document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.book===book)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  for(const k in BOOKS){const c=notes.filter(n=>bookOf(n)===k).length;$('#cnt-'+k).textContent=c?c:''}
+  const all=[...new Set(mine.flatMap(n=>n.tags||[]))].sort();
   if(tagSel&&!all.includes(tagSel))tagSel='';
-  $('#tags').innerHTML=all.length?[`<button aria-pressed="${!tagSel}" data-tag="">全部 ${notes.length}</button>`,...all.map(t=>`<button aria-pressed="${t===tagSel}" data-tag="${esc(t)}">${esc(t)}</button>`)].join(''):'';
+  $('#tags').innerHTML=all.length?[`<button aria-pressed="${!tagSel}" data-tag="">全部 ${mine.length}</button>`,...all.map(t=>`<button aria-pressed="${t===tagSel}" data-tag="${esc(t)}">${esc(t)}</button>`)].join(''):'';
   const list=filtered();
-  if(!notes.length){
-    $('#list').innerHTML=`<p class="sample">以下是範例卡片，按「＋ 新增句子」開始寫你自己的筆記。</p>`+SAMPLES.map(card).join('');
+  if(!mine.length){
+    $('#list').innerHTML=`<p class="sample">以下是範例卡片，按「${B.add}」開始寫你自己的筆記。</p>`+SAMPLES.filter(s=>s.book===book).map(card).join('');
   }else if(!list.length){
     $('#list').innerHTML=`<p class="empty">找不到符合的筆記。</p>`;
   }else $('#list').innerHTML=list.map(card).join('');
-  sayOk||document.querySelectorAll('.say').forEach(b=>b.hidden=true);
 }
 
+/* ---- tabs ---- */
+function route(){
+  const h=location.hash.slice(1);
+  const next=BOOKS[h]?h:(()=>{try{const t=localStorage.getItem('jpnotes.tab');return BOOKS[t]?t:'jp'}catch(e){return'jp'}})();
+  if(next!==book){book=next;tagSel='';$('#q').value=''}
+  try{localStorage.setItem('jpnotes.tab',book)}catch(e){}
+  render();
+}
+window.addEventListener('hashchange',route);
+
 /* ---- editor ---- */
-function blkRow(b={k:'g',jp:'',zh:''}){
+function blkRow(b){
+  const B=BOOKS[editing?.book||book];
   const d=document.createElement('div'); d.className='eb';
-  d.innerHTML=`<div class="row"><select class="f" aria-label="類型"><option value="g">文法</option><option value="e">例句</option></select>
+  d.innerHTML=`<div class="row"><select class="f" aria-label="類型">${Object.entries(B.kinds).map(([k,K])=>`<option value="${k}">${K.name}</option>`).join('')}</select>
     <button type="button" class="rm" aria-label="移除這一項">✕</button></div>
-    <textarea class="f jp" rows="2" placeholder="文法句型／日文例句"></textarea>
-    <textarea class="f" rows="2" placeholder="說明／中文翻譯（可不填）"></textarea>`;
+    <textarea class="f${B.jp?' jp':''}" rows="3"></textarea>
+    <textarea class="f" rows="2"></textarea>`;
   const [s,a,z]=d.querySelectorAll('select,textarea');
-  s.value=b.k==='e'?'e':'g'; a.value=b.jp||''; z.value=b.zh||'';
-  s.onchange=()=>{a.placeholder=s.value==='e'?'日文例句':'文法句型'};
+  s.value=B.kinds[b.k]?b.k:B.first; a.value=b.jp||''; z.value=b.zh||'';
+  const ph=()=>{const K=B.kinds[s.value];a.placeholder=K.a;z.placeholder=K.b};ph();
+  s.onchange=ph;
   d.querySelector('.rm').onclick=()=>d.remove();
   return d;
 }
 function openEd(n){
-  editing=n||null;
-  $('#edTitle').textContent=n?'編輯句子':'新增句子';
+  editing={book:n?bookOf(n):book,note:n||null};
+  const B=BOOKS[editing.book];
+  $('#edTitle').textContent=(n?'編輯':'新增')+'・'+B.name;
+  $('#lS').textContent=B.title; $('#lSh').textContent=B.titleHint; $('#lM').textContent=B.meaning; $('#lB').textContent=B.blocks;
+  $('#fS').className='f'+(B.jp?' jp':''); $('#fT').placeholder=B.tagPh;
   $('#fS').value=n?.sentence||''; $('#fM').value=n?.meaning||''; $('#fT').value=(n?.tags||[]).join(' ');
   const box=$('#blks'); box.innerHTML='';
-  (n?.blocks?.length?n.blocks:[{k:'g'}]).forEach(b=>box.append(blkRow(b)));
+  (n?.blocks?.length?n.blocks:[{k:B.first}]).forEach(b=>box.append(blkRow(b)));
+  $('#addRow').innerHTML=Object.entries(B.kinds).map(([k,K])=>`<button type="button" data-add="${k}">＋ ${K.name}</button>`).join('');
   $('#ed').showModal(); $('#fS').focus();
 }
+$('#addRow').onclick=e=>{const b=e.target.closest('[data-add]');if(!b)return;const r=blkRow({k:b.dataset.add});$('#blks').append(r);r.querySelector('textarea').focus()};
 $('#edForm').onsubmit=e=>{
   e.preventDefault();
   const sentence=$('#fS').value.trim(); if(!sentence)return;
   const blocks=[...$('#blks').children].map(d=>{const [s,a,z]=d.querySelectorAll('select,textarea');return{k:s.value,jp:a.value.trim(),zh:z.value.trim()}}).filter(b=>b.jp||b.zh);
   const tags=[...new Set($('#fT').value.split(/[\s,，、]+/).filter(Boolean))];
-  const n={...(editing||{}),id:editing?.id||uid(),sentence,meaning:$('#fM').value.trim(),tags,blocks,created:editing?.created||Date.now()};
+  const o=editing.note;
+  const n={...(o||{}),id:o?.id||uid(),book:editing.book,sentence,meaning:$('#fM').value.trim(),tags,blocks,created:o?.created||Date.now()};
   delete n.sample;
   $('#ed').close(); persist(n);
 };
 $('#edCancel').onclick=()=>$('#ed').close();
-document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const r=blkRow({k:b.dataset.add});$('#blks').append(r);r.querySelector('textarea').focus()});
 
 /* ---- list actions ---- */
 $('#list').onclick=e=>{
@@ -256,7 +306,7 @@ $('#list').onclick=e=>{
   if(b.dataset.say!=null)speak(b.dataset.say);
   else if(b.dataset.edit)openEd(notes.find(n=>n.id===b.dataset.edit));
   else if(b.dataset.del)removeNote(b.dataset.del);
-  else if(b.dataset.adopt){const s=SAMPLES.find(x=>x.id===b.dataset.adopt);const n=structuredClone(s);delete n.sample;n.id=uid();n.created=Date.now();persist(n)}
+  else if(b.dataset.adopt){const n=structuredClone(SAMPLES.find(x=>x.id===b.dataset.adopt));delete n.sample;n.id=uid();n.created=Date.now();persist(n)}
 };
 $('#tags').onclick=e=>{const b=e.target.closest('button');if(b){tagSel=b.dataset.tag;render()}};
 $('#q').oninput=render;
@@ -271,26 +321,22 @@ $('#toastUndo').onclick=()=>{if(lastDel){persist(lastDel);lastDel=null}$('#toast
 $('#moreBtn').onclick=()=>{$('#ioTxt').value=JSON.stringify(notes,null,1);$('#io').showModal()};
 $('#ioClose').onclick=()=>$('#io').close();
 $('#ioCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#ioTxt').value);$('#ioCopy').textContent='已複製 ✓'}catch(e){$('#ioTxt').select();$('#ioCopy').textContent='請手動複製'}setTimeout(()=>$('#ioCopy').textContent='複製全部',2000)};
-$('#ioImp').onclick=async()=>{
+$('#ioImp').onclick=()=>{
   let arr;try{arr=JSON.parse($('#ioTxt').value)}catch(e){$('#ioImp').textContent='格式不對';setTimeout(()=>$('#ioImp').textContent='匯入',2000);return}
   if(!Array.isArray(arr))return;
-  let c=0;for(const x of arr){if(x&&typeof x.sentence==='string'){persist({id:String(x.id||uid()),sentence:x.sentence,meaning:String(x.meaning||''),tags:Array.isArray(x.tags)?x.tags.map(String):[],blocks:Array.isArray(x.blocks)?x.blocks.map(b=>({k:b.k==='e'?'e':'g',jp:String(b.jp||''),zh:String(b.zh||'')})):[],created:x.created||Date.now()});c++}}
+  let c=0;for(const x of arr){if(x&&typeof x.sentence==='string'&&!x.deleted){persist({id:String(x.id||uid()),book:x.book==='faith'?'faith':'jp',sentence:x.sentence,meaning:String(x.meaning||''),tags:Array.isArray(x.tags)?x.tags.map(String):[],blocks:Array.isArray(x.blocks)?x.blocks.map(b=>({k:String(b.k||''),jp:String(b.jp||''),zh:String(b.zh||'')})):[],created:x.created||Date.now()});c++}}
   $('#io').close();toast('已匯入 '+c+' 則');
 };
-
-$('#ioDl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(notes,null,1)],{type:'application/json'}));const d=new Date();a.download='日文筆記備份-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('#ioDl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(notes,null,1)],{type:'application/json'}));const d=new Date();a.download='我的筆記備份-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $('#ioFile').onclick=()=>$('#ioIn').click();
 $('#ioIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#ioTxt').value=await f.text();e.target.value='';$('#ioImp').click()};
 
 /* ---- speech ---- */
-const tts=null, sayOk='speechSynthesis' in window;
-async function speak(t){
-  const s=plain(t);
-  if(tts){try{await tts.speak(s,{language:'ja'});return}catch(e){}}
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='ja-JP';u.rate=.9;speechSynthesis.speak(u)}catch(e){}
+const sayOk='speechSynthesis' in window;
+function speak(t){
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(plain(t));u.lang='ja-JP';u.rate=.9;speechSynthesis.speak(u)}catch(e){}
 }
 
-/* ---- storage: local first, then cloud ---- */
 /* ---- GitHub sync ---- */
 const GK='jpnotes.gh';
 let gh=null; try{gh=JSON.parse(localStorage.getItem(GK)||'null')}catch(e){}
@@ -361,7 +407,7 @@ $('#ghForm').onsubmit=async e=>{
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
 setInterval(()=>{if(document.visibilityState==='visible')sync()},60000);
 
-store=loadLocal(); refresh(); render();
+store=loadLocal(); refresh(); route();
 sync();
 }
 </script>
