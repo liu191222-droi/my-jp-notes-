@@ -33,11 +33,13 @@ header p{margin:0 0 18px;opacity:.8}
 .bar button.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
 #status{font-size:13px;opacity:.8;margin-top:10px;cursor:pointer}
 #status.warn{opacity:1;color:#ffd0c4}
-.tabs{display:flex;gap:4px;margin-top:18px}
+.tabs{display:flex;gap:4px;margin-top:18px;overflow-x:auto}
 .tabs a{display:flex;align-items:center;min-height:48px;padding:0 20px;border-radius:12px 12px 0 0;color:#fff;opacity:.75;text-decoration:none;font-weight:700;font-size:17px}
+.tabs a{white-space:nowrap;flex:none}
 .tabs a:hover{opacity:1}
 .tabs a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
 .tabs small{font-weight:500;font-size:13px;margin-left:6px;opacity:.7}
+@media (max-width:480px){.tabs a{padding:0 12px;font-size:15px}}
 </style>
 <header>
   <div class="wrap">
@@ -53,6 +55,7 @@ header p{margin:0 0 18px;opacity:.8}
     <nav class="tabs" aria-label="筆記分類">
       <a href="#jp" data-book="jp">日文學習筆記<small id="cnt-jp"></small></a>
       <a href="#faith" data-book="faith">信仰筆記<small id="cnt-faith"></small></a>
+      <a href="#fit" data-book="fit">健身日記<small id="cnt-fit"></small></a>
     </nav>
   </div>
 </header>
@@ -84,6 +87,26 @@ header p{margin:0 0 18px;opacity:.8}
 .act button:hover{color:var(--ink)}
 .empty{text-align:center;color:var(--mute);padding:40px 0}
 .sample{font-size:13px;color:var(--mute);margin:0 0 -6px}
+.fitrow{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:4px 12px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.fitrow .badge{text-align:center}
+.k-w .badge{background:var(--ki-bg);color:var(--ki)}
+.k-s .badge{background:var(--shu-bg);color:var(--shu2)}
+.fitrow .v{font-size:19px;font-weight:700}
+.fitrow .v small{font-weight:400;color:var(--mute);font-size:14px;margin-left:10px}
+.fitnote{color:var(--mute);white-space:pre-wrap;border-top:1px solid var(--line);margin:0;padding:10px 0 0}
+.pick{display:flex;gap:8px;flex-wrap:wrap}
+.chip{position:relative;margin:0;font-weight:700}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;cursor:pointer;background:var(--bg)}
+.chip input:checked+span{background:var(--ai2);border-color:var(--ai2);color:var(--card)}
+.chip input:focus-visible+span{outline:3px solid var(--shu);outline-offset:2px}
+.fs{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;display:grid;gap:8px}
+.fs .row{display:flex;justify-content:space-between;align-items:center;min-height:36px}
+.fs .rm{min-height:36px;padding:0 12px}
+.fs .in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.unit{display:flex;align-items:center;gap:6px;margin:0;font-weight:400;font-size:14px;color:var(--mute);white-space:nowrap}
+.unit .f{text-align:center;padding:8px 4px;color:var(--ink)}
+#fxHint{margin:6px 0 0}
 </style>
 <main class="wrap">
   <div id="tags" role="toolbar" aria-label="標籤篩選"></div>
@@ -123,6 +146,26 @@ textarea.f{resize:vertical;min-height:64px}
     <div class="addrow" id="addRow"></div>
     <div class="foot">
       <button type="button" id="edCancel">取消</button>
+      <button class="pri" type="submit">儲存</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="fx">
+  <form class="dlg" id="fxForm">
+    <h3 id="fxTitle">新增・健身日記</h3>
+    <label>項目</label>
+    <div class="pick" id="fxEx" role="radiogroup" aria-label="項目"></div>
+    <p class="hint" id="fxHint"></p>
+    <label for="fxD">日期</label>
+    <input class="f" id="fxD" type="date">
+    <div id="fxW"></div>
+    <div id="fxS"></div>
+    <div class="addrow"><button type="button" id="fxAdd">＋ 正式組</button></div>
+    <label for="fxN">備註 <span class="hint">可不填</span></label>
+    <textarea class="f" id="fxN" rows="2" placeholder="例：最後一組有點吃力"></textarea>
+    <div class="foot">
+      <button type="button" id="fxCancel">取消</button>
       <button class="pri" type="submit">儲存</button>
     </div>
   </form>
@@ -182,9 +225,10 @@ const BOOKS={
   faith:{name:'信仰筆記',sub:'記下經文、講道重點、心得和禱告。',add:'＋ 新增筆記',q:'搜尋經文、心得、禱告…',
     title:'標題',titleHint:'主題、講道題目或一句經文',meaning:'出處／日期',tagPh:'例：詩篇 主日講道 靈修',blocks:'經文／心得／禱告',
     jp:false,first:'v',
-    kinds:{v:{name:'經文',a:'經文內容',b:'出處，例：約翰福音 3:16'},r:{name:'心得',a:'心得、默想、講道重點',b:'補充（可不填）'},p:{name:'禱告',a:'禱告內容',b:'補充（可不填）'}}}
+    kinds:{v:{name:'經文',a:'經文內容',b:'出處，例：約翰福音 3:16'},r:{name:'心得',a:'心得、默想、講道重點',b:'補充（可不填）'},p:{name:'禱告',a:'禱告內容',b:'補充（可不填）'}}},
+  fit:{name:'健身日記',sub:'先選項目，記下熱身組、正式組和休息時間。',add:'＋ 新增紀錄',q:'搜尋項目、備註…',fit:true,kinds:{},first:''}
 };
-const bookOf=n=>n.book==='faith'?'faith':'jp';
+const bookOf=n=>n.book==='faith'||n.book==='fit'?n.book:'jp';
 
 const SAMPLES=[
  {id:'s1',book:'jp',sample:true,sentence:'雨[あめ]が降[ふ]りそうです。',meaning:'看起來好像要下雨了。',tags:['N4','天氣'],blocks:[
@@ -201,6 +245,8 @@ const SAMPLES=[
  {id:'s4',book:'faith',sample:true,sentence:'凡事藉著禱告',meaning:'腓立比書 4 章・主日講道',tags:['腓立比書','主日講道'],blocks:[
   {k:'v',jp:'應當一無掛慮，只要凡事藉著禱告、祈求，和感謝，將你們所要的告訴神。神所賜、出人意外的平安必在基督耶穌裡保守你們的心懷意念。',zh:'腓立比書 4:6-7（和合本）'},
   {k:'r',jp:'講道重點：\n1. 掛慮的時候先禱告，不是最後才禱告\n2. 禱告裡要帶著感謝',zh:''}]}
+,
+ {id:'s5',book:'fit',sample:true,sentence:'深蹲',meaning:'最後一組有點吃力，下次維持同重量。',tags:['深蹲'],blocks:[],fit:{ex:'深蹲',warm:{kg:40,n:2,rest:1},sets:[{kg:80,n:5,rest:3},{kg:85,n:3,rest:3}]}}
 ];
 
 let store=[], notes=[], book='jp', tagSel='', lastDel=null, editing=null;
@@ -222,9 +268,10 @@ function inBook(){return notes.filter(n=>bookOf(n)===book)}
 function filtered(){
   const q=$('#q').value.trim().toLowerCase();
   return inBook().filter(n=>(!tagSel||(n.tags||[]).includes(tagSel))&&(!q||JSON.stringify([plain(n.sentence),n.sentence,n.meaning,n.tags,n.blocks,dateOf(n)]).toLowerCase().includes(q)))
-    .sort((a,b)=>(b.updated||0)-(a.updated||0));
+    .sort((a,b)=>book==='fit'&&dateOf(a)!==dateOf(b)?(dateOf(a)<dateOf(b)?1:-1):(b.updated||0)-(a.updated||0));
 }
 function card(n){
+  if(bookOf(n)==='fit')return fitCard(n);
   const B=BOOKS[bookOf(n)], fmt=B.jp?ruby:esc, cls=B.jp?' jp':'';
   const blocks=(n.blocks||[]).map(b=>{
     const k=B.kinds[b.k]?b.k:B.first, K=B.kinds[k];
@@ -285,6 +332,7 @@ function blkRow(b){
   return d;
 }
 function openEd(n){
+  if((n?bookOf(n):book)==='fit')return openFit(n);
   editing={book:n?bookOf(n):book,note:n||null};
   const B=BOOKS[editing.book];
   $('#edTitle').textContent=(n?'編輯':'新增')+'・'+B.name;
@@ -308,6 +356,67 @@ $('#edForm').onsubmit=e=>{
   $('#ed').close(); persist(n);
 };
 $('#edCancel').onclick=()=>$('#ed').close();
+
+/* ---- fitness ---- */
+const EXS=['深蹲','硬舉','六角槓','臥推'];
+const num=v=>{const s=String(v??'').replace(/[^\d.]/g,'');if(s==='')return'';const x=parseFloat(s);return isFinite(x)?x:''};
+const cleanSet=s=>({kg:num(s?.kg),n:num(s?.n),rest:num(s?.rest)});
+const cleanFit=f=>({ex:String(f?.ex||''),warm:cleanSet(f?.warm),sets:Array.isArray(f?.sets)?f.sets.map(cleanSet):[]});
+const filled=s=>s.kg!==''||s.n!==''||s.rest!=='';
+function fitCard(n){
+  const f=cleanFit(n.fit), dt=n.sample?'':showDate(dateOf(n));
+  const row=(c,lab,s)=>{const a=[];if(s.kg!=='')a.push(s.kg+' kg');if(s.n!=='')a.push('× '+s.n+' 組');
+    return `<div class="fitrow k-${c}"><span class="badge">${lab}</span><div class="v">${esc(a.join(' ')||'—')}${s.rest!==''?`<small>休 ${esc(s.rest)} 分</small>`:''}</div></div>`};
+  return `<article class="card">
+    ${dt?`<p class="date">${dt}</p>`:''}
+    <div class="head"><h2>${esc(f.ex||n.sentence)}</h2></div>
+    ${filled(f.warm)?row('w','熱身組',f.warm):''}
+    ${f.sets.map((s,i)=>row('s','正式組 '+(i+1),s)).join('')}
+    ${n.meaning?`<p class="fitnote">${esc(n.meaning)}</p>`:''}
+    <div class="act">${n.sample?`<button data-adopt="${esc(n.id)}">加到我的筆記</button>`:`<button data-edit="${esc(n.id)}">編輯</button><button data-del="${esc(n.id)}">刪除</button>`}</div>
+  </article>`;
+}
+let fitEditing=null;
+function setRow(s,lab,rm){
+  const d=document.createElement('div'); d.className='fs';
+  d.innerHTML=`<div class="row"><b class="fsl">${lab}</b>${rm?'<button type="button" class="rm" aria-label="移除這一組">✕</button>':''}</div>
+    <div class="in"><label class="unit"><input class="f" inputmode="decimal" data-f="kg" aria-label="重量（公斤）">kg</label><label class="unit"><input class="f" inputmode="numeric" data-f="n" aria-label="組數">組</label><label class="unit">休<input class="f" inputmode="decimal" data-f="rest" aria-label="休息（分鐘）">分</label></div>`;
+  for(const k of ['kg','n','rest'])d.querySelector(`[data-f=${k}]`).value=s?.[k]??'';
+  if(rm)d.querySelector('.rm').onclick=()=>{d.remove();renum()};
+  return d;
+}
+function renum(){[...$('#fxS').children].forEach((d,i)=>d.querySelector('.fsl').textContent='正式組 '+(i+1))}
+function readSet(d){const o={};d.querySelectorAll('[data-f]').forEach(i=>o[i.dataset.f]=num(i.value));return o}
+function fillFit(f){
+  $('#fxW').innerHTML=''; $('#fxW').append(setRow(f?.warm,'熱身組',false));
+  $('#fxS').innerHTML=''; (f?.sets?.length?f.sets:[{}]).forEach(s=>$('#fxS').append(setRow(s,'',true))); renum();
+}
+function fillLast(ex){
+  const last=notes.filter(n=>bookOf(n)==='fit'&&cleanFit(n.fit).ex===ex).sort((a,b)=>dateOf(a)!==dateOf(b)?(dateOf(a)<dateOf(b)?1:-1):(b.updated||0)-(a.updated||0))[0];
+  fillFit(last?cleanFit(last.fit):null);
+  $('#fxHint').textContent=last?'已帶入上次（'+showDate(dateOf(last))+'）的重量，可以直接修改':'';
+}
+function openFit(n){
+  fitEditing=n||null;
+  const f=n?cleanFit(n.fit):null, ex=f?.ex||EXS[0];
+  $('#fxTitle').textContent=(n?'編輯':'新增')+'・健身日記';
+  $('#fxEx').innerHTML=[...new Set([...EXS,ex])].map(x=>`<label class="chip"><input type="radio" name="fxEx" value="${esc(x)}"${x===ex?' checked':''}><span>${esc(x)}</span></label>`).join('');
+  $('#fxD').value=n?dateOf(n):ymd(Date.now()); $('#fxN').value=n?.meaning||'';
+  if(n){fillFit(f);$('#fxHint').textContent=''}else fillLast(ex);
+  $('#fx').showModal();
+}
+$('#fxEx').onchange=e=>{if(!fitEditing)fillLast(e.target.value)};
+$('#fxAdd').onclick=()=>{const prev=$('#fxS').lastElementChild;const r=setRow(prev?readSet(prev):{},'',true);$('#fxS').append(r);renum();r.querySelector('input').focus()};
+$('#fxCancel').onclick=()=>$('#fx').close();
+$('#fxForm').onsubmit=e=>{
+  e.preventDefault();
+  const ex=$('#fxEx input:checked')?.value||EXS[0];
+  const fit={ex,warm:readSet($('#fxW').firstElementChild),sets:[...$('#fxS').children].map(readSet).filter(filled)};
+  const o=fitEditing;
+  const n={...(o||{}),id:o?.id||uid(),book:'fit',sentence:ex,meaning:$('#fxN').value.trim(),date:$('#fxD').value||ymd(Date.now()),tags:[ex],blocks:[],fit,created:o?.created||Date.now()};
+  delete n.sample;
+  $('#fx').close(); persist(n);
+};
 
 /* ---- list actions ---- */
 $('#list').onclick=e=>{
@@ -333,7 +442,7 @@ $('#ioCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#ioTxt
 $('#ioImp').onclick=()=>{
   let arr;try{arr=JSON.parse($('#ioTxt').value)}catch(e){$('#ioImp').textContent='格式不對';setTimeout(()=>$('#ioImp').textContent='匯入',2000);return}
   if(!Array.isArray(arr))return;
-  let c=0;for(const x of arr){if(x&&typeof x.sentence==='string'&&!x.deleted){persist({id:String(x.id||uid()),book:x.book==='faith'?'faith':'jp',sentence:x.sentence,meaning:String(x.meaning||''),date:/^\d{4}-\d{2}-\d{2}$/.test(x.date)?x.date:(x.created?ymd(x.created):ymd(Date.now())),tags:Array.isArray(x.tags)?x.tags.map(String):[],blocks:Array.isArray(x.blocks)?x.blocks.map(b=>({k:String(b.k||''),jp:String(b.jp||''),zh:String(b.zh||'')})):[],created:x.created||Date.now()});c++}}
+  let c=0;for(const x of arr){if(x&&typeof x.sentence==='string'&&!x.deleted){persist({id:String(x.id||uid()),book:x.book==='faith'||x.book==='fit'?x.book:'jp',sentence:x.sentence,meaning:String(x.meaning||''),date:/^\d{4}-\d{2}-\d{2}$/.test(x.date)?x.date:(x.created?ymd(x.created):ymd(Date.now())),tags:Array.isArray(x.tags)?x.tags.map(String):[],blocks:Array.isArray(x.blocks)?x.blocks.map(b=>({k:String(b.k||''),jp:String(b.jp||''),zh:String(b.zh||'')})):[],created:x.created||Date.now(),...(x.book==='fit'?{fit:cleanFit(x.fit)}:{})});c++}}
   $('#io').close();toast('已匯入 '+c+' 則');
 };
 $('#ioDl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(notes,null,1)],{type:'application/json'}));const d=new Date();a.download='我的筆記備份-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
