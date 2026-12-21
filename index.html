@@ -176,6 +176,12 @@ textarea.f{resize:vertical;min-height:64px}
 .set input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 8px;background:var(--bg);text-align:center}
 .set .rm{min-height:44px;padding:0}
 #gErr{color:var(--shu2);font-size:14px;margin:8px 0 0}
+#gS .set{padding-bottom:4px;border-bottom:1px dashed var(--line)}
+.gear{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;min-height:44px}
+.gear label{display:flex;align-items:center;gap:8px;margin:0;font-weight:400;font-size:15px;color:var(--ink);cursor:pointer;min-height:44px}
+.gear input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--shu);margin:0}
+.gear select{width:auto;min-height:40px;padding:4px 10px}
+.gtag{display:inline-block;font-size:13px;font-weight:700;color:var(--ki);background:var(--ki-bg);border-radius:6px;padding:0 8px;margin-left:8px;vertical-align:2px}
 </style>
 <dialog id="gy">
   <form class="dlg" id="gyForm">
@@ -187,8 +193,9 @@ textarea.f{resize:vertical;min-height:64px}
     <input class="f" id="gExO" placeholder="輸入項目名稱，例如：划船" style="margin-top:8px" hidden>
     <div class="sec"><label>熱身組</label><button type="button" data-addset="gW">＋ 熱身組</button></div>
     <div id="gW"></div>
-    <div class="sec"><label>正式組</label><button type="button" data-addset="gS">＋ 正式組</button></div>
+    <div class="sec"><label>正式組</label></div>
     <div id="gS"></div>
+    <div class="addrow"><button type="button" data-addset="gS">＋ 正式組</button></div>
     <label for="gM">備註</label>
     <textarea class="f" id="gM" rows="2" placeholder="今天的狀況、感覺、下次要調整的地方…"></textarea>
     <p id="gErr" hidden></p>
@@ -269,7 +276,7 @@ function filtered(){
   return inBook().filter(n=>(!tagSel||(n.tags||[]).includes(tagSel))&&(!q||JSON.stringify([plain(n.sentence),n.sentence,n.meaning,fmtDate(n.meaning),n.tags,n.blocks,n.gym,dateOf(n)]).toLowerCase().includes(q)))
     .sort((a,b)=>book==='gym'&&a.meaning!==b.meaning?String(b.meaning||'').localeCompare(String(a.meaning||'')):(b.updated||0)-(a.updated||0));
 }
-const setTxt=r=>[r.kg?esc(r.kg)+' kg':'',r.reps?esc(r.reps)+' 次':'',r.sets?esc(r.sets)+' 組':''].filter(Boolean).join(' × ')+(r.rest?'<span class="hint">　休 '+esc(r.rest)+' 分</span>':'');
+const setTxt=r=>[r.kg?esc(r.kg)+' kg':'',r.reps?esc(r.reps)+' 次':'',r.sets?esc(r.sets)+' 組':''].filter(Boolean).join(' × ')+(r.rest?'<span class="hint">　休 '+esc(r.rest)+' 分</span>':'')+(r.gear?'<span class="gtag">'+esc(r.gear)+'</span>':'');
 function gymCard(n){
   const g=n.gym||{}, w=g.warm||[], s=g.work||[];
   const top=Math.max(0,...s.map(r=>parseFloat(r.kg)||0));
@@ -384,17 +391,26 @@ $('#addBtn').onclick=()=>openEd();
 
 /* ---- gym editor ---- */
 const S=v=>String(v??'').trim().slice(0,12);
-function cleanGym(g){const f=l=>(Array.isArray(l)?l:[]).map(r=>({kg:S(r.kg),reps:S(r.reps),sets:S(r.sets),rest:S(r.rest)}));return{warm:f(g.warm),work:f(g.work),memo:String(g.memo||'')}}
+function cleanGym(g){const f=l=>(Array.isArray(l)?l:[]).map(r=>({kg:S(r.kg),reps:S(r.reps),sets:S(r.sets),rest:S(r.rest),...(r.gear?{gear:S(r.gear)}:{})}));return{warm:f(g.warm),work:f(g.work),memo:String(g.memo||'')}}
 let gyEdit=null, gyEx='';
-function setRow(r={}){
+const GEARS=['護腰','拉力帶','護膝','護肘'];
+function setRow(r={},work){
   const d=document.createElement('div'); d.className='set';
-  d.innerHTML=[['kg','重量 kg'],['reps','次數'],['sets','組數'],['rest','休 (分)']].map(([k,l])=>`<label><span>${l}</span><input inputmode="decimal" data-k="${k}" aria-label="${l}"></label>`).join('')+'<button type="button" class="rm" aria-label="移除這一組">✕</button>';
-  d.querySelectorAll('input').forEach(i=>i.value=r[i.dataset.k]||'');
+  d.innerHTML=[['kg','重量 kg'],['reps','次數'],['sets','組數'],['rest','休 (分)']].map(([k,l])=>`<label><span>${l}</span><input inputmode="decimal" data-k="${k}" aria-label="${l}"></label>`).join('')+'<button type="button" class="rm" aria-label="移除這一組">✕</button>'
+    +(work?`<div class="gear"><label><input type="checkbox">上護具</label><select class="f" aria-label="護具" hidden>${GEARS.map(g=>`<option>${g}</option>`).join('')}</select></div>`:'');
+  d.querySelectorAll('input[data-k]').forEach(i=>i.value=r[i.dataset.k]||'');
+  if(work){
+    const c=d.querySelector('.gear input'), s=d.querySelector('.gear select');
+    c.checked=!!r.gear;
+    if(r.gear){if(!GEARS.includes(r.gear))s.add(new Option(r.gear));s.value=r.gear}
+    s.hidden=!c.checked;
+    c.onchange=()=>{s.hidden=!c.checked;if(c.checked)s.focus()};
+  }
   d.querySelector('.rm').onclick=()=>d.remove();
   return d;
 }
-const readRows=id=>[...$('#'+id).children].map(d=>{const o={};d.querySelectorAll('input').forEach(i=>o[i.dataset.k]=S(i.value));return o}).filter(r=>r.kg||r.reps||r.sets);
-function fillRows(id,list){const b=$('#'+id);b.innerHTML='';(list&&list.length?list:[{}]).forEach(r=>b.append(setRow(r)))}
+const readRows=id=>[...$('#'+id).children].map(d=>{const o={};d.querySelectorAll('input[data-k]').forEach(i=>o[i.dataset.k]=S(i.value));const g=d.querySelector('.gear');if(g&&g.querySelector('input').checked)o.gear=g.querySelector('select').value;return o}).filter(r=>r.kg||r.reps||r.sets);
+function fillRows(id,list){const b=$('#'+id);b.innerHTML='';(list&&list.length?list:[{}]).forEach(r=>b.append(setRow(r,id==='gS')))}
 function drawEx(){
   const other=gyEx&&!EXS.includes(gyEx);
   $('#gEx').innerHTML=[...EXS,'其他'].map(e=>`<button type="button" aria-pressed="${e==='其他'?other:e===gyEx}" data-ex="${e}">${e}</button>`).join('');
@@ -422,8 +438,8 @@ $('#gEx').onclick=e=>{
 };
 document.querySelectorAll('[data-addset]').forEach(b=>b.onclick=()=>{
   const box=$('#'+b.dataset.addset), prev=box.lastElementChild, r={};
-  if(prev)prev.querySelectorAll('input').forEach(i=>r[i.dataset.k]=i.value);
-  const row=setRow(r); box.append(row); row.querySelector('input').focus();
+  if(prev){prev.querySelectorAll('input[data-k]').forEach(i=>r[i.dataset.k]=i.value);const g=prev.querySelector('.gear');if(g&&g.querySelector('input').checked)r.gear=g.querySelector('select').value}
+  const row=setRow(r,b.dataset.addset==='gS'); box.append(row); row.querySelector('input').focus();
 });
 $('#gyCancel').onclick=()=>$('#gy').close();
 $('#gyForm').onsubmit=e=>{
