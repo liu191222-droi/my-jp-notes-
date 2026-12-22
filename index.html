@@ -66,7 +66,8 @@ header p{margin:0 0 18px;opacity:.8}
 #list{display:grid;gap:16px;padding:12px 0 60px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 20px 14px}
 .head{display:flex;gap:10px;align-items:flex-start}
-.card h2{font:700 clamp(22px,4vw,30px)/1.5 "Zen Kaku Gothic New","Noto Sans TC",sans-serif;margin:0;flex:1}
+.card h2{font:700 clamp(22px,4vw,30px)/1.5 "Zen Kaku Gothic New","Noto Sans TC",sans-serif;margin:0;flex:1;white-space:pre-wrap}
+.card h2.body{font:500 19px/1.9 "Noto Sans TC",sans-serif}
 .mean{color:var(--mute);margin:2px 0 12px}
 .date{font-size:13px;color:var(--mute);margin:0 0 2px;letter-spacing:.02em}
 .tg{display:inline-block;font-size:13px;color:var(--ai2);background:var(--ai-bg);border-radius:6px;padding:1px 8px;margin:0 6px 6px 0}
@@ -228,7 +229,7 @@ const BOOKS={
     jp:true,first:'g',
     kinds:{g:{name:'文法',a:'文法句型',b:'說明（可不填）'},e:{name:'例句',a:'日文例句',b:'中文翻譯（可不填）',say:true}}},
   faith:{name:'信仰筆記',sub:'記下經文、講道重點、心得和禱告。',add:'＋ 新增筆記',q:'搜尋經文、心得、禱告…',
-    title:'標題',titleHint:'主題、講道題目或一句經文',meaning:'出處／日期',tagPh:'例：詩篇 主日講道 靈修',blocks:'經文／心得／禱告',
+    title:'內容',titleHint:'可直接貼上整段文字，空白段落會照樣顯示',meaning:'出處／日期',tagPh:'例：詩篇 主日講道 靈修',blocks:'經文／心得／禱告',
     jp:false,first:'v',
     kinds:{v:{name:'經文',a:'經文內容',b:'出處，例：約翰福音 3:16'},r:{name:'心得',a:'心得、默想、講道重點',b:'補充（可不填）'},p:{name:'禱告',a:'禱告內容',b:'補充（可不填）'}}}
 };
@@ -301,7 +302,7 @@ function card(n){
   const dt=n.sample?'':showDate(dateOf(n));
   return `<article class="card">
     ${dt?`<p class="date">${dt}</p>`:''}
-    <div class="head"><h2 class="${cls}">${fmt(n.sentence)}</h2>${B.jp&&sayOk?`<button class="say" data-say="${esc(n.sentence)}" aria-label="朗讀句子">▶</button>`:''}</div>
+    <div class="head"><h2 class="${cls}${B.jp?'':' body'}">${fmt(n.sentence)}</h2>${B.jp&&sayOk?`<button class="say" data-say="${esc(n.sentence)}" aria-label="朗讀句子">▶</button>`:''}</div>
     ${n.meaning?`<p class="mean">${esc(n.meaning)}</p>`:''}
     ${(n.tags||[]).length?`<div>${n.tags.map(t=>`<span class="tg">${esc(t)}</span>`).join('')}</div>`:''}
     ${blocks}
@@ -357,7 +358,7 @@ function openEd(n){
   const B=BOOKS[editing.book];
   $('#edTitle').textContent=(n?'編輯':'新增')+'・'+B.name;
   $('#lS').textContent=B.title; $('#lSh').textContent=B.titleHint; $('#lM').textContent=B.meaning; $('#lB').textContent=B.blocks;
-  $('#fS').className='f'+(B.jp?' jp':''); $('#fT').placeholder=B.tagPh;
+  $('#fS').className='f'+(B.jp?' jp':''); $('#fS').rows=B.jp?3:8; $('#fT').placeholder=B.tagPh;
   $('#fS').value=n?.sentence||''; $('#fM').value=n?.meaning||''; $('#fT').value=(n?.tags||[]).join(' '); $('#fD').value=n?dateOf(n):ymd(Date.now());
   const box=$('#blks'); box.innerHTML='';
   (n?.blocks?.length?n.blocks:[{k:B.first}]).forEach(b=>box.append(blkRow(b)));
