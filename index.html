@@ -63,7 +63,9 @@ header p{margin:0 0 18px;opacity:.8}
 #tags{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px}
 #tags button{flex:none;min-height:36px;border-radius:999px;font-size:14px;padding:0 14px}
 #tags button[aria-pressed=true]{background:var(--ai2);border-color:var(--ai2);color:var(--card);font-weight:700}
-#list{display:grid;gap:16px;padding:12px 0 60px}
+#list{display:grid;gap:16px;padding:12px 0 24px}
+.totop{display:flex;justify-content:center;padding:0 0 48px}
+.totop button{min-width:120px;border-radius:999px;font-weight:700;color:var(--ai2)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 20px 14px}
 .head{display:flex;gap:10px;align-items:flex-start}
 .card h2{font:700 clamp(22px,4vw,30px)/1.5 "Zen Kaku Gothic New","Noto Sans TC",sans-serif;margin:0;flex:1;white-space:pre-wrap}
@@ -95,6 +97,7 @@ header p{margin:0 0 18px;opacity:.8}
 <main class="wrap">
   <div id="tags" role="toolbar" aria-label="標籤篩選"></div>
   <div id="list"></div>
+  <div class="totop"><button type="button" id="topBtn" aria-label="回到最上面">▲ TOP</button></div>
 </main>
 
 <style>
@@ -390,6 +393,7 @@ $('#list').onclick=e=>{
 $('#tags').onclick=e=>{const b=e.target.closest('button');if(b){tagSel=b.dataset.tag;render()}};
 $('#q').oninput=render;
 $('#addBtn').onclick=()=>openEd();
+$('#topBtn').onclick=()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 
 /* ---- gym editor ---- */
 const S=v=>String(v??'').trim().slice(0,12);
